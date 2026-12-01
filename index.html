@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#173b63">
+<title>懇親会・席順くじ</title>
+<style>
+:root{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#172334;background:#f3f6fa}
+*{box-sizing:border-box}body{margin:0;padding:22px 14px 40px}
+main{max-width:520px;margin:0 auto}.panel{background:#fff;border-radius:22px;padding:22px;box-shadow:0 8px 28px #16324f12}
+h1{font-size:23px;margin:0 0 7px}.sub{color:#64748b;font-size:14px;margin:0 0 22px}
+.progressline{height:9px;background:#e8edf3;border-radius:20px;overflow:hidden;margin:10px 0 20px}
+#progress{height:100%;width:0;background:#198754;transition:width .2s}
+.result{background:#f2f6fb;border-radius:18px;text-align:center;padding:24px 12px;margin:14px 0 18px;min-height:174px;display:flex;flex-direction:column;justify-content:center;align-items:center}
+#table{font-size:14px;color:#64748b;margin-bottom:5px}#seat{font-size:58px;line-height:1.15;font-weight:800;letter-spacing:1px}
+button{border:0;border-radius:14px;padding:17px 18px;font-size:18px;font-weight:700;cursor:pointer}
+#draw{width:100%;background:#173b63;color:#fff;box-shadow:0 5px 0 #0e2946}
+#draw:disabled{background:#94a3b8;box-shadow:none;cursor:default}
+.actions{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:22px 0 14px}
+.small{font-size:13px;color:#64748b}.reset{font-size:13px;padding:10px 12px;background:#eef2f7;color:#334155}
+h2{font-size:16px;margin:18px 0 10px}.chips{display:grid;grid-template-columns:repeat(7,1fr);gap:7px}
+.chip{border-radius:10px;padding:9px 3px;text-align:center;font-size:17px;font-weight:700}
+.a{background:#e8f0fe;color:#174ea6}.b{background:#e5f3eb;color:#176b3a}
+.empty{grid-column:1/-1;color:#94a3b8;text-align:center;font-size:13px;padding:12px}
+.note{font-size:12px;color:#64748b;line-height:1.6;margin:18px 2px 0}
+</style>
+</head>
+<body>
+<main>
+<section class="panel">
+<h1>懇親会・席順くじ</h1>
+<p class="sub">ボタンを押すと、まだ出ていない席から1席を抽選します。</p>
+<div><strong id="count">0 / 21人 抽選済み</strong></div>
+<div class="progressline"><div id="progress"></div></div>
+<div class="result" aria-live="polite">
+<div id="table">今回の抽選結果</div>
+<div id="seat">？？？</div>
+</div>
+<button id="draw">くじを引く！</button>
+<div class="actions">
+<strong id="remaining">残り21席</strong>
+<button class="reset" id="reset">最初からやり直す</button>
+</div>
+<h2>抽選済みの席</h2>
+<div class="chips" id="drawn"><div class="empty">まだ抽選されていません</div></div>
+<p class="note">円卓A：1〜11番 ／ 円卓B：A〜J<br>抽選結果はこのブラウザ画面内で管理されます。ページを再読み込みすると抽選はリセットされます。</p>
+</section>
+</main>
+<script>
+const initial = [...Array.from({length:11},(_,i)=>String(i+1)), ...'ABCDEFGHIJ'];
+let remaining = [...initial], drawn = [];
+const $ = id => document.getElementById(id);
+function render(){
+  $('count').textContent = `${drawn.length} / 21人 抽選済み`;
+  $('progress').style.width = `${drawn.length/21*100}%`;
+  $('remaining').textContent = `残り${remaining.length}席`;
+  $('draw').disabled = remaining.length === 0;
+  $('draw').textContent = remaining.length ? 'くじを引く！' : '抽選終了！';
+  $('drawn').innerHTML = drawn.length ? drawn.map(v =>
+    `<div class="chip ${isNaN(Number(v))?'b':'a'}">${v}</div>`).join('') :
+    '<div class="empty">まだ抽選されていません</div>';
+}
+$('draw').addEventListener('click',()=>{
+  if(!remaining.length)return;
+  const index = Math.floor(Math.random()*remaining.length);
+  const value = remaining.splice(index,1)[0];
+  drawn.push(value);
+  $('table').textContent = isNaN(Number(value)) ? '円卓B' : '円卓A';
+  $('seat').textContent = isNaN(Number(value)) ? value : `${value}番`;
+  render();
+});
+$('reset').addEventListener('click',()=>{
+  if(drawn.length && !confirm('抽選結果をリセットして最初からやり直しますか？'))return;
+  remaining=[...initial];drawn=[];
+  $('table').textContent='今回の抽選結果';$('seat').textContent='？？？';
+  render();
+});
+render();
+</script>
+</body>
+</html>
